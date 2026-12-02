@@ -16,6 +16,9 @@ class SettingsPage : public QWidget
 public:
     explicit SettingsPage(QWidget *parent = nullptr);
 
+private slots:
+
+    void chooseDatabaseLocation();
 
 private:
 
@@ -31,9 +34,6 @@ private:
 
     void loadSettings();
     void saveSettings();
-
-
-private:
 
     // Apparence
     QComboBox* m_themeCombo = nullptr;

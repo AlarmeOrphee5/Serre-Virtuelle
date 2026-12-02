@@ -125,6 +125,74 @@ void UIGenerale::applyText(QLabel* label,
         );
 }
 
+void UIGenerale::applyText(EditableLabel* label,
+                           TextStyle style)
+{
+    QString color;
+    int size;
+
+
+    switch(style)
+    {
+    case TextStyle::PageTitle:
+        color = Theme::textPrimary();
+        size = Theme::fontPageTitle();
+        break;
+
+
+    case TextStyle::SectionTitle:
+        color = Theme::textPrimary();
+        size = Theme::fontSectionTitle();
+        break;
+
+
+    case TextStyle::Value:
+        color = Theme::textPrimary();
+        size = Theme::fontValue();
+        break;
+
+
+    case TextStyle::Body:
+        color = Theme::textPrimary();
+        size = Theme::fontBody();
+        break;
+
+
+    case TextStyle::Description:
+        color = Theme::textSecondary();
+        size = Theme::fontDescription();
+        break;
+
+
+    case TextStyle::Muted:
+        color = Theme::textMuted();
+        size = Theme::fontMuted();
+        break;
+    }
+
+
+    label->label()->setStyleSheet(
+        QString(
+            "color:%1;"
+            "font-size:%2px;"
+            "background:transparent;"
+            "border:none;"
+            )
+            .arg(color)
+            .arg(size)
+        );
+    label->editor()->setStyleSheet(
+        QString(
+            "color:%1;"
+            "font-size:%2px;"
+            "background:transparent;"
+            "border:none;"
+            )
+            .arg(color)
+            .arg(size)
+        );
+}
+
 
 void UIGenerale::applyButton(QPushButton* button,
                              ButtonStyle style)

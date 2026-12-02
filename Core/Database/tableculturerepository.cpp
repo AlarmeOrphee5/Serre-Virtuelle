@@ -228,10 +228,13 @@ bool TableCultureRepository::findById(
     }
 
 
-    return fillTableFromQuery(
-        query,
-        table
-        );
+    fillTableFromQuery(query,table);
+
+    PotRepository potRepository;
+
+    table.pots() = potRepository.loadByTable(table.id());
+
+    return true;
 }
 
 

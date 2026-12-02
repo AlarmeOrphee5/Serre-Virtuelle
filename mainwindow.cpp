@@ -54,7 +54,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     // SettingsPage
     SettingsPage* settingsPage = new SettingsPage;
-    settingsPage = new SettingsPage;
     m_stack->addWidget(settingsPage); // index 3
 
     m_tablesPage->setTablesData(

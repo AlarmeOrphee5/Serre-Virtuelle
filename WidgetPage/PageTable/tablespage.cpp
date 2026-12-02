@@ -1,6 +1,7 @@
 #include "tablespage.h"
 #include "Core/Communs/couleurconversion.h"
 #include "Core/Database/tableculturerepository.h"
+#include "Core/UI/uigenerale.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -142,7 +143,8 @@ void TablesPage::refreshPotPanel()
     m_potDetailNom->setText(
         m_currentPot->nomPlante().isEmpty()
             ? "Vide"
-            : m_currentPot->nomPlante());
+            : m_currentPot->nomPlante()
+        );
 
     m_potDetailDate->setText(
         m_currentPot->datePlantation().isEmpty()
@@ -231,7 +233,7 @@ void TablesPage::refreshGrid()
     }
 }
 
-void TablesPage::refreshInfos()
+/*void TablesPage::refreshInfos()
 {
     if (!m_table) return;
 
@@ -241,6 +243,53 @@ void TablesPage::refreshInfos()
                                     .arg(m_table->estActive() ? "#5fbf66" : "#910707")
                                     .arg(m_table->estActive() ? "95,191,102" : "145,7,7"));
     m_infoPotsCount->setText(QString("⊞  %1 (6x4)").arg(m_table->nombrePots()));
+}*/
+void TablesPage::refreshInfos()
+{
+    if (!m_table)
+        return;
+
+    m_infoNom->setText(m_table->name());
+
+    m_infoStatut->setText(
+        m_table->estActive()
+            ? "● Active"
+            : "● Inactive"
+        );
+
+    m_infoStatut->setStyleSheet(
+        QString(
+            "color:%1; "
+            "background:rgba(%2,0.1); "
+            "border:1px solid rgba(%2,0.25); "
+            "border-radius:5px; "
+            "padding:2px 8px; "
+            "font-size:12px;"
+            )
+            .arg(
+                m_table->estActive()
+                    ? "#5fbf66"
+                    : "#910707"
+                )
+            .arg(
+                m_table->estActive()
+                    ? "95,191,102"
+                    : "145,7,7"
+                )
+        );
+
+    m_infoPotsCount->setText(
+        QString("⊞  %1 (6x4)")
+            .arg(m_table->nombrePots())
+        );
+
+
+    // Date de création
+    m_infoDateCreation->setText(
+        m_table->dateCreation().isEmpty()
+            ? "—"
+            : m_table->dateCreation()
+        );
 }
 
 // =========================
@@ -295,8 +344,46 @@ void TablesPage::setupHeader(QVBoxLayout* layout)
     )");
     connect(backBtn, &QPushButton::clicked, this, &TablesPage::backRequested);
 
-    m_titleLabel = new QLabel("—");
-    m_titleLabel->setStyleSheet("color:white; font-size:22px; font-weight:700; background:transparent;");
+    m_titleLabel = new EditableLabel();
+    UIGenerale::applyText(
+        m_titleLabel,
+        UIGenerale::TextStyle::PageTitle
+        );
+
+    connect(
+        m_titleLabel,
+        &EditableLabel::textEdited,
+        this,
+        [this](const QString& text)
+        {
+            if(!m_table)
+                return;
+
+
+            if(text.isEmpty())
+                return;
+
+
+            m_table->setName(text);
+
+
+            TableCultureRepository repository;
+
+
+            if(repository.save(*m_table))
+            {
+                qDebug()
+                << "[TABLE] Nom modifié :"
+                << text;
+                emit tableUpdated(m_table->id());
+            }
+            else
+            {
+                qDebug()
+                << "[TABLE] Erreur sauvegarde nom";
+            }
+        }
+        );
 
     m_badgeLabel = new QLabel;
 
@@ -412,12 +499,12 @@ void TablesPage::setupBody(QVBoxLayout* layout)
     //essaie non pertinant pour mettre a jour le nombre de pots via lz donnée stocké et non ecrite en dur.
     gchl->addStretch();
 
-    QPushButton* modBtn = new QPushButton("✎  Modifier");
-    modBtn->setStyleSheet(R"(
+    QPushButton* btnArroser = new QPushButton("✎  Arrosé");
+    btnArroser->setStyleSheet(R"(
         QPushButton { background:#1f2633; color:#9aa4b2; border:1px solid rgba(255,255,255,0.1); border-radius:7px; padding:6px 12px; font-size:11px; }
         QPushButton:hover { background:#2a3444; }
     )");
-    gchl->addWidget(modBtn);
+    gchl->addWidget(btnArroser);
     gcl->addWidget(gcHeader);
 
     // Grille — sera remplie par refreshGrid()
@@ -483,8 +570,30 @@ void TablesPage::setupBody(QVBoxLayout* layout)
     QLabel* planteLabel = new QLabel("Plante");
     planteLabel->setObjectName("sectionLabel");
 
-    m_potDetailNom = new QLabel("—");
+    m_potDetailNom = new EditableLabel;
     m_potDetailNom->setObjectName("valueLabel");
+    UIGenerale::applyText(
+        m_potDetailNom,
+        UIGenerale::TextStyle::Value
+        );
+    connect(m_potDetailNom,
+            &EditableLabel::textEdited,
+            this,
+            [this](const QString& nom)
+            {
+                if(!m_currentPot || !m_table)
+                    return;
+
+                m_currentPot->setNomPlante(nom);
+
+                PotRepository repo;
+
+                if(repo.save(*m_currentPot, m_table->id()))
+                {
+                    qDebug() << "[BDD] Nom plante sauvegardé";
+                    emit tableUpdated(m_table->id());
+                }
+            });
 
     detailsLayout->addWidget(planteLabel);
     detailsLayout->addWidget(m_potDetailNom);
@@ -709,16 +818,62 @@ QLabel#valueLabel {
     nrl->addWidget(statRight, 1);
     infl->addWidget(nomRow);
 
+    // Nombre de pots + Date création
+    QWidget* infoRow = new QWidget;
+    infoRow->setStyleSheet("background:transparent;");
+
+    QHBoxLayout* irl = new QHBoxLayout(infoRow);
+    irl->setContentsMargins(0,0,0,0);
+    irl->setSpacing(8);
+
+
     // Nombre de pots
-    QWidget* potsRow = new QWidget;
-    potsRow->setStyleSheet("background:transparent;");
-    QVBoxLayout* prl = new QVBoxLayout(potsRow);
-    prl->setContentsMargins(0,0,0,0);
-    prl->setSpacing(3);
-    prl->addWidget(makeLabel("Nombre de pots", "color:#5c6370; font-size:11px;"));
-    m_infoPotsCount = makeLabel("—", "color:white; font-size:13px;");
-    prl->addWidget(m_infoPotsCount);
-    infl->addWidget(potsRow);
+    QWidget* potsLeft = new QWidget;
+    potsLeft->setStyleSheet("background:transparent;");
+
+    QVBoxLayout* pll = new QVBoxLayout(potsLeft);
+    pll->setContentsMargins(0,0,0,0);
+    pll->setSpacing(3);
+
+    pll->addWidget(
+        makeLabel("Nombre de pots",
+                  "color:#5c6370; font-size:11px;")
+        );
+
+    m_infoPotsCount = makeLabel(
+        "—",
+        "color:white; font-size:13px;"
+        );
+
+    pll->addWidget(m_infoPotsCount);
+
+    irl->addWidget(potsLeft, 1);
+
+
+    // Date de création
+    QWidget* dateRight = new QWidget;
+    dateRight->setStyleSheet("background:transparent;");
+
+    QVBoxLayout* drl = new QVBoxLayout(dateRight);
+    drl->setContentsMargins(0,0,0,0);
+    drl->setSpacing(3);
+
+    drl->addWidget(
+        makeLabel("Date de création",
+                  "color:#5c6370; font-size:11px;")
+        );
+
+    m_infoDateCreation = makeLabel(
+        "—",
+        "color:white; font-size:13px;"
+        );
+
+    drl->addWidget(m_infoDateCreation);
+
+    irl->addWidget(dateRight, 1);
+
+
+    infl->addWidget(infoRow);
 
     rightLayout->addWidget(infoCard);
 

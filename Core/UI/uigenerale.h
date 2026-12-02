@@ -6,6 +6,7 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QPushButton>
+#include "Core/Communs/editablelabel.h"
 
 class UIGenerale
 {
@@ -35,6 +36,10 @@ public:
 
     static void applyText(
         QLabel* label,
+        TextStyle style);
+
+    static void applyText(
+        EditableLabel* label,
         TextStyle style);
 
     static void applyButton(

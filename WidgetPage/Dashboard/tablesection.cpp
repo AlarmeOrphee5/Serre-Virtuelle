@@ -334,10 +334,27 @@ void TableSection::addTable(TableCultureData* source)
 
 void TableSection::refreshTable(int id)
 {
+    TableCultureRepository repository;
+
+    TableCultureData updated;
+
+
+    if(!repository.findById(id, updated))
+    {
+        qDebug()
+        << "[DASHBOARD] Impossible de recharger la table"
+        << id;
+
+        return;
+    }
+
+
     for(TableCultureWidget* widget : m_tablesWidgets)
     {
         if(widget->data().id() == id)
         {
+            widget->data() = updated;
+
             widget->refresh();
 
             onTableEtatChanged();
@@ -346,23 +363,3 @@ void TableSection::refreshTable(int id)
         }
     }
 }
-/*void TableSection::refreshTable(int id)
-{
-    TableCultureRepository repository;
-
-    TableCultureData updated;
-
-    if(!repository.findById(id, updated))
-        return;
-
-
-    for(TableCultureWidget* widget : m_tablesWidgets)
-    {
-        if(widget->data().id() == id)
-        {
-            widget->data() = updated;
-            widget->refresh();
-            break;
-        }
-    }
-}*/

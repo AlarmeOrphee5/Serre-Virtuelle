@@ -19,13 +19,14 @@ SOURCES += \
     Core/UI/theme.cpp \
     Core/UI/uigenerale.cpp \
     DataManager/Pot/potdata.cpp \
-    DataManager/Settings/settingsmanager.cpp \
+    DataManager/Settings/appsettings.cpp \
     DataManager/TableCulture/tableculturedata.cpp \
     WidgetPage/Dashboard/dashboardpage.cpp \
     WidgetPage/Dashboard/modulecard.cpp \
     WidgetPage/Dashboard/rightpanel.cpp \
     WidgetPage/Dashboard/tablesection.cpp \
     WidgetPage/Dashboard/topmodulebar.cpp \
+    Core/Communs/editablelabel.cpp \
     WidgetPage/PageTable/tablespage.cpp \
     WidgetPage/Pot/potwidget.cpp \
     WidgetPage/Settings/settingspage.cpp \
@@ -46,7 +47,7 @@ HEADERS += \
     Core/UI/theme.h \
     Core/UI/uigenerale.h \
     DataManager/Pot/potdata.h \
-    DataManager/Settings/settingsmanager.h \
+    DataManager/Settings/appsettings.h \
     DataManager/TableCulture/tableculturedata.h \
     WidgetPage/Dashboard/dashboardpage.h \
     WidgetPage/Dashboard/modulecard.h \
@@ -54,6 +55,7 @@ HEADERS += \
     WidgetPage/Dashboard/rightpanel.h \
     WidgetPage/Dashboard/tablesection.h \
     WidgetPage/Dashboard/topmodulebar.h \
+    Core/Communs/editablelabel.h \
     WidgetPage/PageTable/tablespage.h \
     WidgetPage/Pot/potwidget.h \
     WidgetPage/Settings/settingspage.h \

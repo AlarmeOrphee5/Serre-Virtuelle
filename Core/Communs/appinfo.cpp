@@ -11,7 +11,7 @@ QString AppInfo::name()
 
 QString AppInfo::version()
 {
-    return "0.3.0.0";
+    return "0.3.12.17";
 }
 
 

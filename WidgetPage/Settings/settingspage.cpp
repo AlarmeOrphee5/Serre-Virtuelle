@@ -1,9 +1,9 @@
 #include "settingspage.h"
-#include "DataManager/Settings/settingsmanager.h"
 
 #include "Core/Communs/cardwidget.h"
 #include "Core/UI/uigenerale.h"
 #include "Core/Communs/appinfo.h"
+#include "DataManager/Settings/appsettings.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -13,6 +13,8 @@
 #include <QPushButton>
 #include <QLineEdit>
 #include <QCheckBox>
+#include <QFileDialog>
+#include <QFileInfo>
 
 
 static QLabel* createSectionTitle(const QString& text)
@@ -210,7 +212,12 @@ void SettingsPage::setupData()
     m_databaseBrowseButton =
         new QPushButton("Modifier");
     UIGenerale::applyButton(m_databaseBrowseButton, UIGenerale::ButtonStyle::Secondary);
-
+    connect(
+        m_databaseBrowseButton,
+        &QPushButton::clicked,
+        this,
+        &SettingsPage::chooseDatabaseLocation
+        );
 
     QHBoxLayout* row = new QHBoxLayout;
 
@@ -333,4 +340,33 @@ void SettingsPage::loadSettings()
 void SettingsPage::saveSettings()
 {
     // A connecter avec SettingsManager
+}
+
+void SettingsPage::chooseDatabaseLocation()
+{
+    QString currentPath = m_databasePath->text();
+
+
+    QString file =
+        QFileDialog::getSaveFileName(
+            this,
+            "Choisir l'emplacement de la base de données",
+            currentPath,
+            "Base SQLite (*.db)"
+            );
+
+
+    if(file.isEmpty())
+        return;
+
+
+    if(!file.endsWith(".db"))
+        file += ".db";
+
+
+    m_databasePath->setText(file);
+
+
+    AppSettings::instance()
+        .setDatabasePath(file);
 }

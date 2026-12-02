@@ -7,6 +7,8 @@
 #include "DataManager/Pot/potdata.h"
 #include "Core/Export/exportpdf.h"
 #include "DataManager/TableCulture/tableculturedata.h"
+#include "Core/Communs/editablelabel.h"
+#include "Core/Communs/editablelabel.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
@@ -58,7 +60,7 @@ private:
     TableCultureData* m_table = nullptr;
 
     // Widgets mis à jour par loadTable()
-    QLabel*      m_titleLabel;
+    EditableLabel* m_titleLabel;
     QLabel*      m_badgeLabel;
     QLabel*      m_breadcrumbTable;
     QGridLayout* m_potGrid;
@@ -67,6 +69,7 @@ private:
     QLabel*      m_infoNom;
     QLabel*      m_infoStatut;
     QLabel*      m_infoPotsCount;
+    QLabel* m_infoDateCreation;
 
     QPushButton* m_toggleTableBtn;
     QPushButton* m_deleteTableBtn;
@@ -77,7 +80,7 @@ private:
     QWidget* m_potDetailPanel = nullptr;
 
     QLabel* m_potDetailNumero = nullptr;
-    QLabel* m_potDetailNom = nullptr;
+    EditableLabel* m_potDetailNom = nullptr;
     QLabel* m_potDetailDate = nullptr;
     QLabel* m_potDetailEtat = nullptr;
 

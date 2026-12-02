@@ -39,8 +39,9 @@ inline QString colorFromEtat(EtatPot etat)
     case EtatPot::Hydrate:      return "#3498db";//5
     case EtatPot::Actif:        return "#5fbf66";//6
     case EtatPot::HorsService:  return "#000000";//7
+    //case EtatPot::HorsService:  return "#ffffff";//7
     }
-    return "#9aa4b2";
+    return "#ffffff";
 }
 
 inline QString labelFromEtat(EtatPot etat)
