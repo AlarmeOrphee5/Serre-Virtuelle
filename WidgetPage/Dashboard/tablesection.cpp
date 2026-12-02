@@ -283,6 +283,13 @@ void TableSection::addTable(TableCultureData* source)
     if(source)
     {
         table = *source;
+        // Duplication : réinitialiser les IDs des pots pour forcer
+        // la création de nouveaux pots en base (INSERT) plutôt que
+        // la modification des pots de la table source (UPDATE).
+        for(PotData& pot : table.pots())
+        {
+            pot.setId(-1);
+        }
     }
     else
     {
