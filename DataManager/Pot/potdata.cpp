@@ -83,9 +83,7 @@ int PotData::id() const
 
 QString PotData::toString() const
 {
-    QList<EtatPot> etats = tousLesEtats();
-
-    if(m_etat == etats.at(0))
+    if(m_etat == EtatPot::Inactif)
     {
         return "Pot n°" + QString::number(m_numeroPot)
                + " | "
@@ -95,7 +93,7 @@ QString PotData::toString() const
     }
 
 
-    if(m_etat == etats.at(7))
+    if(m_etat == EtatPot::HorsService)
     {
         return "Pot n°" + QString::number(m_numeroPot)
                + " | "

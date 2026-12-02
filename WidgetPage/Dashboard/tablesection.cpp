@@ -145,7 +145,13 @@ void TableSection::refreshTables()
             );
     }
 
-    m_nextTableIndex = m_tablesData.size() + 1;
+    // Prochain numéro lu depuis la séquence persistante en BDD.
+    // (Évite les collisions même après suppression de toutes les tables.)
+    TableCultureRepository repository;
+
+    int prochain = repository.nextNumero();
+
+    m_nextTableIndex = (prochain > 0) ? prochain : 1;
 }
 
 void TableSection::onTableEtatChanged()
@@ -316,6 +322,9 @@ void TableSection::addTable(TableCultureData* source)
     if(!db.beginTransaction())
         return;
 
+    // Réserver le numéro dans la séquence persistante (dans la transaction)
+    tableRepository.reserveNumeros(1);
+
     if(!tableRepository.save(table))
     {
         db.rollback();
@@ -361,7 +370,28 @@ void TableSection::refreshTable(int id)
     {
         if(widget->data().id() == id)
         {
-            widget->data() = updated;
+            // Copie champ par champ pour NE PAS réassigner le QVector<PotData>.
+            // Les PotWidget détiennent des références (PotData&) vers les pots
+            // internes ; une réassignation du vecteur pourrait réallouer la
+            // mémoire et invalider ces références (pointeurs pendants).
+            TableCultureData& data = widget->data();
+
+            data.setName(updated.name());
+            data.setNumero(updated.numero());
+            data.setActiveSilent(updated.estActive());
+            data.setDateCreation(updated.dateCreation());
+
+            const QVector<PotData>& srcPots = updated.pots();
+            QVector<PotData>& dstPots = data.pots();
+            int limite = qMin(srcPots.size(), dstPots.size());
+
+            for (int i = 0; i < limite; i++)
+            {
+                dstPots[i].setNumeroPot(srcPots[i].numeroPot());
+                dstPots[i].setEtat(srcPots[i].etat());
+                dstPots[i].setNomPlante(srcPots[i].nomPlante());
+                dstPots[i].setDatePlantation(srcPots[i].datePlantation());
+            }
 
             widget->refresh();
 

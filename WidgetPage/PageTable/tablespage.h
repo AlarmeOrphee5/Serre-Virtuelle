@@ -8,7 +8,6 @@
 #include "Core/Export/exportpdf.h"
 #include "DataManager/TableCulture/tableculturedata.h"
 #include "Core/Communs/editablelabel.h"
-#include "Core/Communs/editablelabel.h"
 
 #include <QFileDialog>
 #include <QMessageBox>

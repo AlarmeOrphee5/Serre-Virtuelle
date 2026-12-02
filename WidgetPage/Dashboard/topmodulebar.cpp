@@ -63,13 +63,41 @@ void TopModulesBar::recupererMeteo()
             this,
             [this, reply]()
             {
+                if (reply->error() != QNetworkReply::NoError)
+                {
+                    qDebug()
+                        << "[METEO] Erreur réseau :"
+                        << reply->errorString();
+
+                    reply->deleteLater();
+                    return;
+                }
+
                 QByteArray data = reply->readAll();
 
+                QJsonParseError parseError;
                 QJsonDocument doc =
-                    QJsonDocument::fromJson(data);
+                    QJsonDocument::fromJson(data, &parseError);
+
+                if (parseError.error != QJsonParseError::NoError || doc.isNull())
+                {
+                    qDebug()
+                        << "[METEO] JSON invalide :"
+                        << parseError.errorString();
+
+                    reply->deleteLater();
+                    return;
+                }
 
                 QJsonObject current =
                     doc.object()["current"].toObject();
+
+                if (current.isEmpty())
+                {
+                    qDebug() << "[METEO] Réponse sans objet 'current'";
+                    reply->deleteLater();
+                    return;
+                }
 
                 double temperature =
                     current["temperature_2m"].toDouble();

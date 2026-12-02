@@ -251,6 +251,51 @@ bool TableCultureRepository::exists(
 }
 
 
+int TableCultureRepository::nextNumero()
+{
+    QSqlQuery query(
+        DatabaseManager::getInstance().database()
+        );
+
+    if(!query.exec("SELECT last_numero FROM table_culture_sequence WHERE id = 1"))
+    {
+        qDebug()
+            << "[BDD] Impossible de lire la séquence des numéros :"
+            << query.lastError().text();
+
+        return -1;
+    }
+
+    if(!query.next())
+        return 1;
+
+    return query.value(0).toInt() + 1;
+}
+
+
+void TableCultureRepository::reserveNumeros(int count)
+{
+    QSqlQuery query(
+        DatabaseManager::getInstance().database()
+        );
+
+    query.prepare(
+        "UPDATE table_culture_sequence "
+        "SET last_numero = last_numero + :count "
+        "WHERE id = 1"
+        );
+
+    query.bindValue(":count", count);
+
+    if(!query.exec())
+    {
+        qDebug()
+            << "[BDD] Impossible de réserver les numéros :"
+            << query.lastError().text();
+    }
+}
+
+
 
 bool TableCultureRepository::remove(
     const TableCultureData& table)

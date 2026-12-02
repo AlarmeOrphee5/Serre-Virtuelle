@@ -32,6 +32,7 @@ private:
     bool createTables();
     bool checkDatabaseVersion();
     int databaseVersion();
+    bool migrateFrom(int fromVersion);
 
     QSqlDatabase m_database;
     static constexpr int CURRENT_SCHEMA_VERSION = 1;

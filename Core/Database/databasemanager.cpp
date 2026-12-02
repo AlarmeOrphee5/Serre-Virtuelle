@@ -153,6 +153,29 @@ bool DatabaseManager::createTables()
         return false;
     }
 
+    // Séquence persistante pour les numéros de table.
+    // Garde une trace du plus grand numéro attribué, même après suppression
+    // de toutes les tables, pour éviter la réutilisation de numéros.
+    if (!query.exec(R"(
+        CREATE TABLE IF NOT EXISTS table_culture_sequence
+        (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            last_numero INTEGER NOT NULL DEFAULT 0
+        )
+    )"))
+    {
+        qDebug() << "[BDD] Impossible de créer la table table_culture_sequence :"
+                 << query.lastError().text();
+
+        return false;
+    }
+
+    query.exec(R"(
+        INSERT INTO table_culture_sequence(id, last_numero)
+        SELECT 1, COALESCE(MAX(numero), 0) FROM table_culture
+        WHERE NOT EXISTS (SELECT 1 FROM table_culture_sequence WHERE id = 1)
+    )");
+
     qDebug() << "[BDD] Table table_culture vérifiée.";
 
 
@@ -237,11 +260,51 @@ bool DatabaseManager::checkDatabaseVersion()
     if (version < CURRENT_SCHEMA_VERSION)
     {
         qDebug()
-        << "Migration nécessaire";
+        << "Migration nécessaire de la version"
+        << version
+        << "vers"
+        << CURRENT_SCHEMA_VERSION;
 
-        // migrations plus tard
+        if (!migrateFrom(version))
+        {
+            qDebug() << "[BDD] Échec de la migration";
+            return false;
+        }
+
+        // Mettre à jour le numéro de version après migration réussie
+        QSqlQuery updateQuery(m_database);
+        if (!updateQuery.exec(
+                QString("UPDATE app_info SET schema_version = %1")
+                    .arg(CURRENT_SCHEMA_VERSION)))
+        {
+            qDebug()
+                << "[BDD] Impossible de mettre à jour la version :"
+                << updateQuery.lastError().text();
+            return false;
+        }
+
+        qDebug() << "[BDD] Migration terminée, version mise à jour.";
     }
 
+
+    return true;
+}
+
+bool DatabaseManager::migrateFrom(int fromVersion)
+{
+    // Point d'entrée des migrations.
+    // Ajouter ici les migrations successives, par ex. :
+    //
+    // if (fromVersion < 2) { ... }
+    // if (fromVersion < 3) { ... }
+    //
+    // Chaque migration doit être idempotente et transactionnelle si possible.
+
+    Q_UNUSED(fromVersion);
+
+    qDebug()
+        << "[BDD] Aucune migration à appliquer depuis la version"
+        << fromVersion;
 
     return true;
 }

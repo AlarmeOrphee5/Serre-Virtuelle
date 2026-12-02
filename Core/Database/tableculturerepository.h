@@ -33,6 +33,11 @@ public:
     bool exists(int id);
 
 
+    // Gestion des numéros de table (séquence persistante)
+    int nextNumero();
+    void reserveNumeros(int count);
+
+
 private:
 
     bool fillTableFromQuery(

@@ -83,25 +83,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_tablesPage, &TablesPage::backRequested,
             this, [this]() { m_stack->setCurrentIndex(0); });
 
-    // Modules
-    connect(m_tableSection, &TableSection::tablesActivesChanged,
-            m_topModulesBar, [this](int count) {
-                m_topModulesBar->updateModule(
-                    0,
-                    QString::number(count),
-                    "sur " + QString::number(m_tableSection->nombreTables()) + " tables"
-                    );
-            });
-
-    connect(m_tableSection, &TableSection::potsActifsChanged,
-            m_topModulesBar, [this](int actifs, int total) {
-                m_topModulesBar->updateModule(
-                    1,
-                    QString::number(actifs),
-                    "sur " + QString::number(total) + " pots"
-                    );
-            });
-
     connect(m_tablesPage,
             &TablesPage::deleteRequested,m_tableSection,
             &TableSection::deleteTable);
@@ -116,18 +97,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(m_tablesPage,   &TablesPage::duplicateRequested,
             m_tableSection, &TableSection::addTable);
-
-    // Valeurs initiales
-    m_topModulesBar->updateModule(
-        0,
-        QString::number(m_tableSection->nombreTablesActives()),
-        "sur " + QString::number(m_tableSection->nombreTables()) + " tables"
-        );
-    m_topModulesBar->updateModule(
-        1,
-        QString::number(m_tableSection->nombrePotsActifs()),
-        "sur " + QString::number(m_tableSection->nombrePotsTotal()) + " pots"
-        );
 
     connect(dashboard,
             &DashboardPage::exportSerreRequested,
