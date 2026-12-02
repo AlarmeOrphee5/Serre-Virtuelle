@@ -57,7 +57,13 @@ private:
     void refreshInfos();
     void clearPotSelection();
 
-    TableCultureData* m_table = nullptr;
+    // Retourne la table courante depuis m_tablesData, ou nullptr si introuvable
+    TableCultureData* currentTable() const;
+
+    // Retourne le pot actuellement sélectionné, ou nullptr
+    PotData* currentPot() const;
+
+    int m_tableId = -1;
 
     // Widgets mis à jour par loadTable()
     EditableLabel* m_titleLabel;
@@ -86,7 +92,7 @@ private:
 
     QVector<QPushButton*> m_etatButtons;
     QButtonGroup* m_etatGroup = nullptr;
-    PotData* m_currentPot = nullptr;
+    int m_potIdx = -1;
     QMap<QPushButton*, EtatPot> m_buttonToEtat;
 
     QPushButton* m_btnOk = nullptr;

@@ -67,9 +67,9 @@ void TablesPage::loadTable(TableCultureWidget* widget)
     if(!widget)
         return;
 
-    m_table = &widget->data();
+    m_tableId = widget->data().id();
 
-    m_currentPot = nullptr;
+    m_potIdx = -1;
 
     refreshInfos();
     refreshHeader();
@@ -77,14 +77,42 @@ void TablesPage::loadTable(TableCultureWidget* widget)
     refreshPotPanel();
 }
 
+TableCultureData* TablesPage::currentTable() const
+{
+    if (!m_tablesData)
+        return nullptr;
+
+    for (TableCultureData* table : *m_tablesData)
+    {
+        if (table && table->id() == m_tableId)
+            return table;
+    }
+    return nullptr;
+}
+
+PotData* TablesPage::currentPot() const
+{
+    TableCultureData* table = currentTable();
+    if (!table)
+        return nullptr;
+
+    const QVector<PotData>& pots = table->pots();
+    if (m_potIdx < 0 || m_potIdx >= pots.size())
+        return nullptr;
+
+    QVector<PotData>& mutablePots = table->pots();
+    return &mutablePots[m_potIdx];
+}
+
 void TablesPage::refreshHeader()
 {
-    if (!m_table) return;
+    TableCultureData* table = currentTable();
+    if (!table) return;
 
-    m_titleLabel->setText(m_table->name());
-    m_breadcrumbTable->setText(m_table->name());
+    m_titleLabel->setText(table->name());
+    m_breadcrumbTable->setText(table->name());
 
-    if (m_table->estActive())
+    if (table->estActive())
     {
         m_badgeLabel->setText("Active");
         m_badgeLabel->setStyleSheet(R"(
@@ -118,7 +146,7 @@ void TablesPage::refreshHeader()
 void TablesPage::refreshPotPanel()
 {
     // Aucun pot sélectionné -> on cache le panneau
-    if (!m_currentPot || !m_table)
+    if (!currentPot() || !currentTable())
     {
         m_potDetailPanel->setVisible(false);
         return;
@@ -127,7 +155,7 @@ void TablesPage::refreshPotPanel()
     m_potDetailPanel->setVisible(true);
 
     // Activation / désactivation suivant l'état de la table
-    bool enabled = m_table->estActive();
+    bool enabled = currentTable()->estActive();
     m_potDetailPanel->setEnabled(enabled);
 
     for (QPushButton* btn : std::as_const(m_etatButtons))
@@ -138,23 +166,23 @@ void TablesPage::refreshPotPanel()
 
     // Remplissage des informations
     m_potDetailNumero->setText(
-        "Détails du pot " + QString::number(m_currentPot->numeroPot()));
+        "Détails du pot " + QString::number(currentPot()->numeroPot()));
 
     m_potDetailNom->setText(
-        m_currentPot->nomPlante().isEmpty()
+        currentPot()->nomPlante().isEmpty()
             ? "Vide"
-            : m_currentPot->nomPlante()
+            : currentPot()->nomPlante()
         );
 
     m_potDetailDate->setText(
-        m_currentPot->datePlantation().isEmpty()
+        currentPot()->datePlantation().isEmpty()
             ? "—"
-            : m_currentPot->datePlantation());
+            : currentPot()->datePlantation());
 
     // Sélection du bon état
     for (auto it = m_buttonToEtat.begin(); it != m_buttonToEtat.end(); ++it)
     {
-        if (it.value() == m_currentPot->etat())
+        if (it.value() == currentPot()->etat())
         {
             it.key()->setChecked(true);
             break;
@@ -164,7 +192,7 @@ void TablesPage::refreshPotPanel()
 
 void TablesPage::clearPotSelection()
 {
-    m_currentPot = nullptr;
+    m_potIdx = -1;
 
     if (m_potDetailPanel)
         m_potDetailPanel->setVisible(false);
@@ -175,7 +203,7 @@ void TablesPage::clearPotSelection()
 
 void TablesPage::refreshGrid()
 {
-    if (!m_table)
+    if (!currentTable())
         return;
 
     // Vider l'ancienne grille
@@ -189,7 +217,7 @@ void TablesPage::refreshGrid()
     }
 
 
-    const QVector<PotData>& pots = m_table->pots();
+    const QVector<PotData>& pots = currentTable()->pots();
 
     for (int i = 0; i < pots.size() && i < 24; i++)
     {
@@ -235,24 +263,24 @@ void TablesPage::refreshGrid()
 
 /*void TablesPage::refreshInfos()
 {
-    if (!m_table) return;
+    if (!currentTable()) return;
 
-    m_infoNom->setText(m_table->name());
-    m_infoStatut->setText(m_table->estActive() ? "● Active" : "● Inactive");
+    m_infoNom->setText(currentTable()->name());
+    m_infoStatut->setText(currentTable()->estActive() ? "● Active" : "● Inactive");
     m_infoStatut->setStyleSheet(QString("color:%1; background:rgba(%2,0.1); border:1px solid rgba(%2,0.25); border-radius:5px; padding:2px 8px; font-size:12px;")
-                                    .arg(m_table->estActive() ? "#5fbf66" : "#910707")
-                                    .arg(m_table->estActive() ? "95,191,102" : "145,7,7"));
-    m_infoPotsCount->setText(QString("⊞  %1 (6x4)").arg(m_table->nombrePots()));
+                                    .arg(currentTable()->estActive() ? "#5fbf66" : "#910707")
+                                    .arg(currentTable()->estActive() ? "95,191,102" : "145,7,7"));
+    m_infoPotsCount->setText(QString("⊞  %1 (6x4)").arg(currentTable()->nombrePots()));
 }*/
 void TablesPage::refreshInfos()
 {
-    if (!m_table)
+    if (!currentTable())
         return;
 
-    m_infoNom->setText(m_table->name());
+    m_infoNom->setText(currentTable()->name());
 
     m_infoStatut->setText(
-        m_table->estActive()
+        currentTable()->estActive()
             ? "● Active"
             : "● Inactive"
         );
@@ -267,12 +295,12 @@ void TablesPage::refreshInfos()
             "font-size:12px;"
             )
             .arg(
-                m_table->estActive()
+                currentTable()->estActive()
                     ? "#5fbf66"
                     : "#910707"
                 )
             .arg(
-                m_table->estActive()
+                currentTable()->estActive()
                     ? "95,191,102"
                     : "145,7,7"
                 )
@@ -280,15 +308,15 @@ void TablesPage::refreshInfos()
 
     m_infoPotsCount->setText(
         QString("⊞  %1 (6x4)")
-            .arg(m_table->nombrePots())
+            .arg(currentTable()->nombrePots())
         );
 
 
     // Date de création
     m_infoDateCreation->setText(
-        m_table->dateCreation().isEmpty()
+        currentTable()->dateCreation().isEmpty()
             ? "—"
-            : m_table->dateCreation()
+            : currentTable()->dateCreation()
         );
 }
 
@@ -356,7 +384,7 @@ void TablesPage::setupHeader(QVBoxLayout* layout)
         this,
         [this](const QString& text)
         {
-            if(!m_table)
+            if(!currentTable())
                 return;
 
 
@@ -364,18 +392,18 @@ void TablesPage::setupHeader(QVBoxLayout* layout)
                 return;
 
 
-            m_table->setName(text);
+            currentTable()->setName(text);
 
 
             TableCultureRepository repository;
 
 
-            if(repository.save(*m_table))
+            if(repository.save(*currentTable()))
             {
                 qDebug()
                 << "[TABLE] Nom modifié :"
                 << text;
-                emit tableUpdated(m_table->id());
+                emit tableUpdated(currentTable()->id());
             }
             else
             {
@@ -581,17 +609,17 @@ void TablesPage::setupBody(QVBoxLayout* layout)
             this,
             [this](const QString& nom)
             {
-                if(!m_currentPot || !m_table)
+                if(!currentPot() || !currentTable())
                     return;
 
-                m_currentPot->setNomPlante(nom);
+                currentPot()->setNomPlante(nom);
 
                 PotRepository repo;
 
-                if(repo.save(*m_currentPot, m_table->id()))
+                if(repo.save(*currentPot(), currentTable()->id()))
                 {
                     qDebug() << "[BDD] Nom plante sauvegardé";
-                    emit tableUpdated(m_table->id());
+                    emit tableUpdated(currentTable()->id());
                 }
             });
 
@@ -725,7 +753,7 @@ QLabel#valueLabel {
     // =========================
     connect(m_etatGroup, &QButtonGroup::idClicked, this, [=](int id)
             {
-                if (!m_currentPot)
+                if (!currentPot())
                     return;
 
 
@@ -739,13 +767,13 @@ QLabel#valueLabel {
                     m_buttonToEtat[btn];
 
 
-                m_currentPot->setEtat(newEtat);
+                currentPot()->setEtat(newEtat);
 
 
                 PotRepository repository;
 
 
-                if(!repository.save(*m_currentPot, m_table->id()))
+                if(!repository.save(*currentPot(), currentTable()->id()))
                 {
                     qDebug()
                     << "[BDD] Impossible de sauvegarder le pot";
@@ -759,7 +787,7 @@ QLabel#valueLabel {
 
 
                 emit tableUpdated(
-                    m_table->id()
+                    currentTable()->id()
                     );
             });
 
@@ -913,7 +941,7 @@ QLabel#valueLabel {
     this->m_duplicateTableBtn = makeActBtn("⧉", "Dupliquer la table", true);
     QObject::connect(m_duplicateTableBtn, &QPushButton::clicked, m_duplicateTableBtn, [=](){
         qDebug() << QString("Bouton %1 appuyé").arg(m_duplicateTableBtn->text());
-        emit duplicateRequested(m_table);
+        emit duplicateRequested(currentTable());
         emit backRequested();
     });
     actl->addWidget(m_duplicateTableBtn);
@@ -922,7 +950,7 @@ QLabel#valueLabel {
     m_deleteTableBtn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     QObject::connect(m_deleteTableBtn, &QPushButton::clicked, m_deleteTableBtn, [=](){
         qDebug() << QString("Bouton %1 appuyé").arg(m_deleteTableBtn->text());
-        emit deleteRequested(m_table->id());
+        emit deleteRequested(currentTable()->id());
         emit backRequested();  // ← retour automatique au dashboard
     });
     actl->addWidget(m_deleteTableBtn);
@@ -941,20 +969,20 @@ QLabel#valueLabel {
 //Fonction pour le bouton activer/désactiver et les changements de states
 void TablesPage::toggleTableState()
 {
-    if (!m_table)
+    if (!currentTable())
         return;
 
     TableCultureRepository repository;
 
-    m_table->setActive(!m_table->estActive());
+    currentTable()->setActive(!currentTable()->estActive());
 
-    if(!repository.save(*m_table))
+    if(!repository.save(*currentTable()))
     {
         qDebug() << "[BDD] Impossible de sauvegarder la table";
         return;
     }
 
-    emit tableUpdated(m_table->id());
+    emit tableUpdated(currentTable()->id());
 
     refreshGrid();
     refreshInfos();
@@ -964,25 +992,25 @@ void TablesPage::toggleTableState()
 
 void TablesPage::showPotDetail(int index)
 {
-    if (!m_table)
+    if (!currentTable())
         return;
 
 
-    QVector<PotData>& pots = m_table->pots();
+    QVector<PotData>& pots = currentTable()->pots();
 
 
     if (index < 0 || index >= pots.size())
         return;
 
 
-    m_currentPot = &pots[index];
+    m_potIdx = index;
 
     refreshPotPanel();
 }
 
 void TablesPage::exportPDF()
 {
-    if (!m_tablesData)
+    if (!m_tablesData || !currentTable())
     {
         QMessageBox::warning(
             this,
@@ -996,14 +1024,14 @@ void TablesPage::exportPDF()
     QString chemin = QFileDialog::getSaveFileName(
         this,
         "Exporter la table",
-        m_table->name() + ".pdf",
+        currentTable()->name() + ".pdf",
         "PDF (*.pdf)");
 
 
     if(!chemin.isEmpty())
     {
         PdfExporter::exporterTable(
-            *m_table,
+            *currentTable(),
             chemin);
     }
     else
