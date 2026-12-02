@@ -328,18 +328,48 @@ void SettingsPage::setupConnections()
         this,
         &SettingsPage::saveSettings
         );
+
+    // Le bouton Réinitialiser recharge les paramètres sauvegardés
+    connect(
+        m_resetButton,
+        &QPushButton::clicked,
+        this,
+        &SettingsPage::loadSettings
+        );
 }
 
 
 void SettingsPage::loadSettings()
 {
-    // A connecter avec SettingsManager
-}
+    AppSettings& app = AppSettings::instance();
 
+    // Apparence
+    if (m_themeCombo)
+    {
+        int idx = app.darkTheme() ? 0 : 1;
+        if (idx >= 0 && idx < m_themeCombo->count())
+            m_themeCombo->setCurrentIndex(idx);
+    }
+
+    // Données
+    if (m_databasePath)
+        m_databasePath->setText(app.databasePath());
+
+    // Tableau de bord
+    // (pas encore persistés dans AppSettings)
+}
 
 void SettingsPage::saveSettings()
 {
-    // A connecter avec SettingsManager
+    AppSettings& app = AppSettings::instance();
+
+    // Apparence
+    if (m_themeCombo)
+        app.setDarkTheme(m_themeCombo->currentIndex() == 0);
+
+    // Données
+    if (m_databasePath)
+        app.setDatabasePath(m_databasePath->text());
 }
 
 void SettingsPage::chooseDatabaseLocation()
@@ -360,6 +390,7 @@ void SettingsPage::chooseDatabaseLocation()
         return;
 
 
+    // Le bouton Modifier ouvre la boîte de dialogue, puis on sauvegarde
     if(!file.endsWith(".db"))
         file += ".db";
 
@@ -369,4 +400,6 @@ void SettingsPage::chooseDatabaseLocation()
 
     AppSettings::instance()
         .setDatabasePath(file);
+
+    saveSettings();
 }

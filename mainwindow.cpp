@@ -7,9 +7,13 @@
 #include "WidgetPage/TableCulture/tableculturewidget.h"
 #include "WidgetPage/Settings/settingspage.h"
 
+#include "Core/Export/exportpdf.h"
+
 #include <QWidget>
 #include <QHBoxLayout>
 #include <QStackedWidget>
+#include <QFileDialog>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
         : QMainWindow(parent)

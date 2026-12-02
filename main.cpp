@@ -5,6 +5,8 @@
 #include "DataManager/TableCulture/tableculturedata.h"
 #include "Core/Database/potrepository.h"
 
+#include "DataManager/Settings/appsettings.h"
+
 #include <QDateTime>
 #include <QDebug>
 
@@ -48,18 +50,25 @@ int main(int argc, char *argv[])
     }
 )");
 
-    QString dbPath =
-        QCoreApplication::applicationDirPath()
-        + "/serre.db";
+    a.setStyle("Fusion");
+    QCoreApplication::setOrganizationName("SerreVirtuelle");
+    QCoreApplication::setApplicationName("SerreVirtuelle");
+
+    // Charger les paramètres sauvegardés (chemin BDD, thème…)
+    AppSettings::instance();
+
+    QString dbPath = AppSettings::instance().databasePath();
+    if (dbPath.isEmpty())
+    {
+        dbPath = QCoreApplication::applicationDirPath() + "/serre.db";
+        AppSettings::instance().setDatabasePath(dbPath);
+    }
 
     if (!DatabaseManager::getInstance().initialize(dbPath))
     {
         return -1;
     }
 
-    a.setStyle("Fusion");
-    QCoreApplication::setOrganizationName("SerreVirtuelle");
-    QCoreApplication::setApplicationName("SerreVirtuelle");
     MainWindow w;
     w.show();
     int result = a.exec();
