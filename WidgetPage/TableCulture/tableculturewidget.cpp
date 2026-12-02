@@ -1,5 +1,7 @@
 #include "tableculturewidget.h"
 
+#include "Core/UI/theme.h"
+
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
@@ -62,27 +64,29 @@ void TableCultureWidget::updateStyle()
 {
     if (m_data.estActive())
     {
-        m_card->setStyleSheet(R"(
+        m_card->setStyleSheet(QString(R"(
             QWidget#TableCard {
-                background-color: #151922;
+                background-color: %1;
                 border-radius: 14px;
-                border: 1px solid rgba(255,255,255,0.08);
+                border: 1px solid %2;
             }
-        )");
-        m_statusDot->setStyleSheet("background:#5fbf66; border-radius:5px; border:none;");
+        )").arg(Theme::cardBackground(), Theme::border()));
+        m_statusDot->setStyleSheet(QString("background:%1; border-radius:5px; border:none;").arg(Theme::success()));
+        m_statusLabel->setStyleSheet(QString("color:%1; font-size:11px; background:transparent; border:none;").arg(Theme::textSecondary()));
         m_statusLabel->setText("Actif");
         m_waterLabel->setVisible(true);
     }
     else
     {
-        m_card->setStyleSheet(R"(
+        m_card->setStyleSheet(QString(R"(
             QWidget#TableCard {
-                background-color: #0f1318;
+                background-color: %1;
                 border-radius: 14px;
-                border: 1px solid rgba(255,255,255,0.02);
+                border: 1px solid %2;
             }
-        )");
-        m_statusDot->setStyleSheet("background:#910707; border-radius:5px; border:none;");
+        )").arg(Theme::inputBackground(), Theme::border()));
+        m_statusDot->setStyleSheet(QString("background:%1; border-radius:5px; border:none;").arg(Theme::danger()));
+        m_statusLabel->setStyleSheet(QString("color:%1; font-size:11px; background:transparent; border:none;").arg(Theme::textSecondary()));
         m_statusLabel->setText("Inactif");
         m_waterLabel->setVisible(false);
     }
@@ -175,13 +179,13 @@ void TableCultureWidget::setupHeader(QVBoxLayout* mainLayout)
     QLabel* title = new QLabel(m_data.name());
     title->setAttribute(Qt::WA_OpaquePaintEvent, false);
     title->setAttribute(Qt::WA_NoSystemBackground, true);
-    title->setStyleSheet("color:white; font-weight:600; background:transparent; border:none;");
+    title->setStyleSheet(QString("color:%1; font-weight:600; background:transparent; border:none;").arg(Theme::textPrimary()));
 
     m_statusDot = new QFrame;
     m_statusDot->setFixedSize(10,10);
 
     m_statusLabel = new QLabel;
-    m_statusLabel->setStyleSheet("color:#9aa4b2; font-size:11px; background:transparent; border:none;");
+    m_statusLabel->setStyleSheet(QString("color:%1; font-size:11px; background:transparent; border:none;").arg(Theme::textSecondary()));
 
     QWidget* statusWidget = new QWidget;
     statusWidget->setStyleSheet("background:transparent; border:none;");
@@ -206,13 +210,13 @@ void TableCultureWidget::setupGrid(QVBoxLayout* mainLayout)
 {
     QWidget* gridBox = new QWidget(m_card);
     gridBox->setObjectName("GridBox");
-    gridBox->setStyleSheet(R"(
+    gridBox->setStyleSheet(QString(R"(
         QWidget#GridBox {
-            background-color: #101827;
+            background-color: %1;
             border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.05);
+            border: 1px solid %2;
         }
-    )");
+    )").arg(Theme::inputBackground(), Theme::border()));
 
     QVBoxLayout* gridBoxLayout = new QVBoxLayout(gridBox);
     gridBoxLayout->setContentsMargins(8,8,8,8);
@@ -257,10 +261,10 @@ void TableCultureWidget::setupFooter(QVBoxLayout* mainLayout)
     footerLayout->setSpacing(4);
 
     m_potsLabel = new QLabel("0/" + QString::number(m_data.nombrePots()) + " pots");
-    m_potsLabel->setStyleSheet("color:#9aa4b2; font-size:11px; background:transparent; border:none;");
+    m_potsLabel->setStyleSheet(QString("color:%1; font-size:11px; background:transparent; border:none;").arg(Theme::textSecondary()));
 
     m_waterLabel = new QLabel("Arrosé le : 21/05/2026");
-    m_waterLabel->setStyleSheet("color:#9aa4b2; font-size:11px; background:transparent; border:none;");
+    m_waterLabel->setStyleSheet(QString("color:%1; font-size:11px; background:transparent; border:none;").arg(Theme::textSecondary()));
 
     footerLayout->addWidget(m_potsLabel, 0, Qt::AlignCenter);
     footerLayout->addWidget(m_waterLabel, 0, Qt::AlignCenter);

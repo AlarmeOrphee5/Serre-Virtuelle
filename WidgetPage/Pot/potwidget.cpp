@@ -1,5 +1,7 @@
 #include "potwidget.h"
 
+#include "Core/UI/theme.h"
+
 #include <QString>
 
 
@@ -124,9 +126,9 @@ void PotWidget::updateStyle()
     }
 
     QPushButton:hover {
-        border:1px solid white;
+        border:1px solid %2;
     }
-    )").arg(colorFromEtat(m_data.etat())));
+    )").arg(colorFromEtat(m_data.etat()), Theme::textPrimary()));
 }
 
 

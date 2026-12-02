@@ -2,38 +2,56 @@
 
 
 // =========================
+// GESTION DU THEME
+// =========================
+
+namespace {
+    bool g_dark = true;
+}
+
+void Theme::setDark(bool dark)
+{
+    g_dark = dark;
+}
+
+bool Theme::isDark()
+{
+    return g_dark;
+}
+
+
+// =========================
 // BACKGROUNDS
 // =========================
 
 QString Theme::pageBackground()
 {
-    return "#0f141b";
+    return g_dark ? "#0f141b" : "#f5f7fa";
 }
 
 
 QString Theme::sidebarBackground()
 {
-    return "#121720";
+    return g_dark ? "#121720" : "#ffffff";
 }
 
 
 QString Theme::cardBackground()
 {
-    return "#151922";
+    return g_dark ? "#151922" : "#ffffff";
 }
 
 
 QString Theme::inputBackground()
 {
-    return "#151922";
+    return g_dark ? "#151922" : "#ffffff";
 }
 
 
 QString Theme::cardHoverBackground()
 {
-    return "#1f2633";
+    return g_dark ? "#1f2633" : "#eef1f5";
 }
-
 
 
 // =========================
@@ -42,21 +60,20 @@ QString Theme::cardHoverBackground()
 
 QString Theme::textPrimary()
 {
-    return "#ffffff";
+    return g_dark ? "#ffffff" : "#1a1d23";
 }
 
 
 QString Theme::textSecondary()
 {
-    return "#9aa4b2";
+    return g_dark ? "#9aa4b2" : "#5c6370";
 }
 
 
 QString Theme::textMuted()
 {
-    return "#5c6370";
+    return g_dark ? "#5c6370" : "#8b929e";
 }
-
 
 
 // =========================
@@ -65,15 +82,14 @@ QString Theme::textMuted()
 
 QString Theme::border()
 {
-    return "rgba(255,255,255,0.08)";
+    return g_dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.10)";
 }
 
 
 QString Theme::separator()
 {
-    return "rgba(255,255,255,0.08)";
+    return g_dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.10)";
 }
-
 
 
 // =========================
@@ -94,7 +110,7 @@ QString Theme::successHover()
 
 QString Theme::danger()
 {
-    return "#910707";
+    return "#e74c3c";
 }
 
 
@@ -102,7 +118,6 @@ QString Theme::warning()
 {
     return "#d99b32";
 }
-
 
 
 // =========================
@@ -137,7 +152,6 @@ int Theme::spacingLarge()
 {
     return 18;
 }
-
 
 
 // =========================

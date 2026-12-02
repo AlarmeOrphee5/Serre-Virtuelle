@@ -18,8 +18,11 @@ private slots:
     void onPageChanged(const QString& page);
     void onTableClicked(TableCultureWidget* table);
     void exportSerre();
+    void onThemeChanged();
 
 private:
+    void setupUi();
+
     QStackedWidget* m_stack;
     TopModulesBar*  m_topModulesBar;
     TableSection*   m_tableSection;

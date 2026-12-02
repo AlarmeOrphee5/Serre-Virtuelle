@@ -3,6 +3,7 @@
 #include "Core/Communs/legendbar.h"
 #include "Core/Database/tableculturerepository.h"
 #include "Core/Database/databasemanager.h"
+#include "Core/UI/theme.h"
 #include "qdatetime.h"
 
 #include <QVBoxLayout>
@@ -23,12 +24,12 @@ TableSection::TableSection(QWidget* parent)
 
     setObjectName("TableSection");
 
-    setStyleSheet(R"(
+    setStyleSheet(QString(R"(
         QWidget#TableSection {
-            background-color:#151922;
+            background-color:%1;
             border-radius:18px;
         }
-    )");
+    )").arg(Theme::cardBackground()));
 
 
     QVBoxLayout* layout = new QVBoxLayout(this);
@@ -147,7 +148,6 @@ void TableSection::refreshTables()
 
     // Prochain numéro lu depuis la séquence persistante en BDD.
     // (Évite les collisions même après suppression de toutes les tables.)
-    TableCultureRepository repository;
 
     int prochain = repository.nextNumero();
 
@@ -175,12 +175,12 @@ void TableSection::setupHeader(QVBoxLayout* layout)
         );
 
 
-    title->setStyleSheet(
-        "color:white;"
+    title->setStyleSheet(QString(
+        "color:%1;"
         "font-size:18px;"
         "font-weight:600;"
         "background:transparent;"
-        );
+        ).arg(Theme::textPrimary()));
 
 
     layout->addWidget(title);

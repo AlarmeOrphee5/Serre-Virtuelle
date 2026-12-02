@@ -1,5 +1,6 @@
 #include "sidebar.h"
 #include "Core/Communs/appinfo.h"
+#include "Core/UI/theme.h"
 
 #include <QVBoxLayout>
 #include <QLabel>
@@ -11,7 +12,7 @@ SideBar::SideBar(QWidget* parent)
 {
     setFrameShape(QFrame::NoFrame);
     setFixedWidth(220);
-    setStyleSheet("background-color:#151922;");
+    setStyleSheet(QString("background-color:%1;").arg(Theme::sidebarBackground()));
 
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins(12,12,12,12);
@@ -22,7 +23,7 @@ SideBar::SideBar(QWidget* parent)
     QFrame* line = new QFrame;
     line->setFrameShape(QFrame::NoFrame);
     line->setFixedHeight(1);
-    line->setStyleSheet("background:rgba(255,255,255,0.06);");
+    line->setStyleSheet(QString("background:%1;").arg(Theme::separator()));
     layout->addWidget(line);
 
     setupNav(layout);
@@ -48,11 +49,11 @@ void SideBar::setupBrand(QVBoxLayout* layout)
 
     QLabel* title = new QLabel("SERRE");
     title->setAlignment(Qt::AlignCenter);
-    title->setStyleSheet("color:white; font-weight:700; font-size:14px; background:transparent;");
+    title->setStyleSheet(QString("color:%1; font-weight:700; font-size:14px; background:transparent;").arg(Theme::textPrimary()));
 
     QLabel* subtitle = new QLabel("VIRTUELLE");
     subtitle->setAlignment(Qt::AlignCenter);
-    subtitle->setStyleSheet("color:#5fbf66; font-size:12px; font-weight:600; background:transparent;");
+    subtitle->setStyleSheet(QString("color:%1; font-size:12px; font-weight:600; background:transparent;").arg(Theme::success()));
 
     brandLayout->addWidget(icon);
     brandLayout->addWidget(title);
@@ -63,18 +64,18 @@ void SideBar::setupBrand(QVBoxLayout* layout)
 
 void SideBar::setupNav(QVBoxLayout* layout)
 {
-    QString btnStyle = R"(
+    QString btnStyle = QString(R"(
         QPushButton {
-            color:white;
+            color:%1;
             background:transparent;
             padding:10px;
             text-align:left;
             border-radius:8px;
         }
         QPushButton:hover {
-            background-color:#1f2633;
+            background-color:%2;
         }
-    )";
+    )").arg(Theme::textPrimary(), Theme::cardHoverBackground());
 
     QStringList pages = {"Dashboard", "Mes plateaux", "Stats", "Settings"};
     for (const QString& page : pages)
@@ -94,6 +95,6 @@ void SideBar::setupVersion(QVBoxLayout* layout)
 {
     QLabel* version = new QLabel(AppInfo::version()+"\n"+AppInfo::build()+"\nSuceptible d'être modifié");
     version->setAlignment(Qt::AlignCenter);
-    version->setStyleSheet("color:#5c6370; font-size:11px; padding-top:8px; background:transparent;");
+    version->setStyleSheet(QString("color:%1; font-size:11px; padding-top:8px; background:transparent;").arg(Theme::textMuted()));
     layout->addWidget(version);
 }

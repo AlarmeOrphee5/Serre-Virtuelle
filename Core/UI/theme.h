@@ -9,6 +9,14 @@ class Theme
 public:
 
     // =========================
+    // GESTION DU THEME
+    // =========================
+
+    static void setDark(bool dark);
+    static bool isDark();
+
+
+    // =========================
     // BACKGROUNDS
     // =========================
 

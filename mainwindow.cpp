@@ -8,6 +8,8 @@
 #include "WidgetPage/Settings/settingspage.h"
 
 #include "Core/Export/exportpdf.h"
+#include "Core/UI/theme.h"
+#include "Core/UI/uigenerale.h"
 
 #include <QWidget>
 #include <QHBoxLayout>
@@ -18,11 +20,16 @@
 MainWindow::MainWindow(QWidget *parent)
         : QMainWindow(parent)
 {
+    setupUi();
+}
+
+void MainWindow::setupUi()
+{
     resize(1400, 900);
 
     QWidget* central = new QWidget;
     central->setAttribute(Qt::WA_StyledBackground, true);
-    central->setStyleSheet("background-color:#0f1117;");
+    central->setStyleSheet("background-color:" + Theme::pageBackground() + ";");
     setCentralWidget(central);
 
     QHBoxLayout* root = new QHBoxLayout(central);
@@ -91,10 +98,6 @@ MainWindow::MainWindow(QWidget *parent)
             &TablesPage::tableUpdated,m_tableSection,
             &TableSection::refreshTable);
 
-    /*connect(m_tablesPage,
-            &TablesPage::duplicateRequested,m_tableSection,
-            &TableSection::duplicateTable);*/
-
     connect(m_tablesPage,   &TablesPage::duplicateRequested,
             m_tableSection, &TableSection::addTable);
 
@@ -102,6 +105,19 @@ MainWindow::MainWindow(QWidget *parent)
             &DashboardPage::exportSerreRequested,
             this,
             &MainWindow::exportSerre);
+
+    // Changement de thème → reconstruction complète de l'UI.
+    // Connexion en file d'attente : la reconstruction (qui détruit la page
+    // courante) s'exécute une fois que saveSettings() a fini de s'exécuter.
+    connect(&UIGenerale::instance(), &UIGenerale::themeChanged,
+            this, &MainWindow::onThemeChanged, Qt::QueuedConnection);
+}
+
+void MainWindow::onThemeChanged()
+{
+    // Reconstruit toute l'interface avec le nouveau thème.
+    // L'ancien central widget (et tous ses enfants) est détruit par Qt.
+    setupUi();
 }
 
 void MainWindow::onPageChanged(const QString& page)

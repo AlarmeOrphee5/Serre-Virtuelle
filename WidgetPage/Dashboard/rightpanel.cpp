@@ -1,5 +1,6 @@
 #include "rightpanel.h"
 #include "Core/Communs/cardwidget.h"
+#include "Core/UI/theme.h"
 
 #include <QVBoxLayout>
 #include <QLabel>
@@ -21,7 +22,7 @@ RightPanel::RightPanel(QWidget* parent)
         CardWidget* c = new CardWidget;
 
         QLabel* t = new QLabel(cardTitle);
-        t->setStyleSheet("color:white; font-weight:600; background:transparent;");
+        t->setStyleSheet(QString("color:%1; font-weight:600; background:transparent;").arg(Theme::textPrimary()));
 
         c->innerLayout()->addWidget(t);
         c->innerLayout()->addStretch();
@@ -34,39 +35,30 @@ RightPanel::RightPanel(QWidget* parent)
     CardWidget* gestionCard = new CardWidget;
 
     QLabel* gestionTitle = new QLabel("Gestion");
-    gestionTitle->setStyleSheet("color:white; font-weight:600; background:transparent;");
+    gestionTitle->setStyleSheet(QString("color:%1; font-weight:600; background:transparent;").arg(Theme::textPrimary()));
 
-    QPushButton* addBtn = new QPushButton("+ Ajouter une table");
-    addBtn->setStyleSheet(R"(
+    QString primaryBtnStyle = QString(R"(
     QPushButton {
-        background:#5fbf66;
-        color:white;
+        background:%1;
+        color:%2;
         border:none;
         border-radius:8px;
         padding:10px;
         font-weight:600;
         font-size:12px;
     }
-    QPushButton:hover { background:#7ed68a; }
-)");
+    QPushButton:hover { background:%3; }
+)").arg(Theme::success(), Theme::textPrimary(), Theme::successHover());
+
+    QPushButton* addBtn = new QPushButton("+ Ajouter une table");
+    addBtn->setStyleSheet(primaryBtnStyle);
 
     connect(addBtn, &QPushButton::clicked, this, [this]() {
         emit ajouterTableClicked();
     });
 
     QPushButton* ExportAllBtn = new QPushButton("Exporter la Serre");
-    ExportAllBtn->setStyleSheet(R"(
-    QPushButton {
-        background:#5fbf66;
-        color:white;
-        border:none;
-        border-radius:8px;
-        padding:10px;
-        font-weight:600;
-        font-size:12px;
-    }
-    QPushButton:hover { background:#7ed68a; }
-)");
+    ExportAllBtn->setStyleSheet(primaryBtnStyle);
 
     connect(ExportAllBtn, &QPushButton::clicked,
             this, &RightPanel::exportSerreRequested);

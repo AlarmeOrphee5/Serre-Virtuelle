@@ -2,6 +2,7 @@
 
 #include "Core/Communs/cardwidget.h"
 #include "Core/UI/uigenerale.h"
+#include "Core/UI/theme.h"
 #include "Core/Communs/appinfo.h"
 #include "DataManager/Settings/appsettings.h"
 
@@ -370,6 +371,11 @@ void SettingsPage::saveSettings()
     // Données
     if (m_databasePath)
         app.setDatabasePath(m_databasePath->text());
+
+    // Appliquer le thème immédiatement et reconstruire l'UI
+    Theme::setDark(app.darkTheme());
+    UIGenerale::applyGlobalStyle();
+    emit UIGenerale::instance().themeChanged();
 }
 
 void SettingsPage::chooseDatabaseLocation()

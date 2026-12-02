@@ -1,5 +1,6 @@
 #include "legendbar.h"
 #include "couleurconversion.h"
+#include "Core/UI/theme.h"
 
 #include <QHBoxLayout>
 #include <QFrame>
@@ -37,7 +38,7 @@ void LegendBar::addItem(QHBoxLayout* layout,
     dot->setStyleSheet(QString("background:%1; border-radius:5px;").arg(color));
 
     QLabel* label = new QLabel(text);
-    label->setStyleSheet("color:#9aa4b2; font-size:11px; background:transparent;");
+    label->setStyleSheet(QString("color:%1; font-size:11px; background:transparent;").arg(Theme::textSecondary()));
 
     l->addWidget(dot);
     l->addWidget(label);

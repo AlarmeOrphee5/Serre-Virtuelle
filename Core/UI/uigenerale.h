@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QObject>
 #include <QWidget>
 #include <QLabel>
 #include <QCheckBox>
@@ -8,8 +9,10 @@
 #include <QPushButton>
 #include "Core/Communs/editablelabel.h"
 
-class UIGenerale
+class UIGenerale : public QObject
 {
+    Q_OBJECT
+
 public:
 
     enum class TextStyle
@@ -27,6 +30,8 @@ public:
         Primary,
         Secondary
     };
+
+    static UIGenerale& instance();
 
     static void applyPage(QWidget* widget);
 
@@ -61,4 +66,13 @@ public:
     static void applyLineEdit(
         QLineEdit* edit
         );
+
+    // Applique la stylesheet globale (scrollbars, tooltips) selon le thème
+    static void applyGlobalStyle();
+
+signals:
+    void themeChanged();
+
+private:
+    explicit UIGenerale(QObject* parent = nullptr);
 };

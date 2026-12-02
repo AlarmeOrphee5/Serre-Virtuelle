@@ -2,6 +2,7 @@
 #include "Core/Communs/couleurconversion.h"
 #include "Core/Database/tableculturerepository.h"
 #include "Core/UI/uigenerale.h"
+#include "Core/UI/theme.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -26,7 +27,7 @@ static QWidget* makeSeparator()
     QFrame* f = new QFrame;
     f->setFrameShape(QFrame::HLine);
     f->setFixedHeight(1);
-    f->setStyleSheet("background:rgba(255,255,255,0.06); border:none;");
+    f->setStyleSheet(QString("background:%1; border:none;").arg(Theme::separator()));
     return f;
 }
 
@@ -36,7 +37,8 @@ static QWidget* makeCard(const QString& objectName)
     w->setAttribute(Qt::WA_StyledBackground, true);
     w->setObjectName(objectName);
     w->setAutoFillBackground(true);
-    w->setStyleSheet(QString("QWidget#%1 { background-color:#151922; border-radius:14px; border:1px solid rgba(255,255,255,0.07); }").arg(objectName));
+    w->setStyleSheet(QString("QWidget#%1 { background-color:%2; border-radius:14px; border:1px solid %3; }")
+                     .arg(objectName, Theme::cardBackground(), Theme::border()));
     return w;
 }
 
@@ -238,17 +240,17 @@ void TablesPage::refreshGrid()
             QPushButton {
                 background:%1;
                 border-radius:22px;
-                border:2px solid rgba(255,255,255,0.1);
-                color:white;
+                border:2px solid %2;
+                color:%3;
                 font-size:10px;
                 font-weight:600;
             }
 
             QPushButton:hover {
-                border:2px solid white;
+                border:2px solid %4;
             }
         )")
-                                  .arg(colorFromEtat(pots[i].etat())));
+                                  .arg(colorFromEtat(pots[i].etat()), Theme::border(), Theme::textPrimary(), Theme::textPrimary()));
 
 
         potBtn->setToolTip(pots[i].toString());
@@ -343,7 +345,7 @@ void TablesPage::setupHeader(QVBoxLayout* layout)
     auto crumb = [](const QString& t, bool active = false) {
         QLabel* l = new QLabel(t);
         l->setStyleSheet(QString("color:%1; font-size:12px; background:transparent;")
-                             .arg(active ? "#9aa4b2" : "#5c6370"));
+                             .arg(active ? Theme::textSecondary() : Theme::textMuted()));
         return l;
     };
 
@@ -366,10 +368,10 @@ void TablesPage::setupHeader(QVBoxLayout* layout)
     // Bouton retour
     QPushButton* backBtn = new QPushButton("←");
     backBtn->setFixedSize(32, 32);
-    backBtn->setStyleSheet(R"(
-        QPushButton { background:#1f2633; color:white; border-radius:8px; border:none; font-size:14px; }
-        QPushButton:hover { background:#2a3444; }
-    )");
+    backBtn->setStyleSheet(QString(R"(
+        QPushButton { background:%1; color:%2; border-radius:8px; border:none; font-size:14px; }
+        QPushButton:hover { background:%3; }
+    )").arg(Theme::cardHoverBackground(), Theme::textPrimary(), Theme::border()));
     connect(backBtn, &QPushButton::clicked, this, &TablesPage::backRequested);
 
     m_titleLabel = new EditableLabel();
@@ -422,13 +424,13 @@ void TablesPage::setupHeader(QVBoxLayout* layout)
 
     auto makeActionBtn = [this](const QString& icon, const QString& text, bool primary = false) {
         QPushButton* b = new QPushButton(icon + "  " + text);
-        b->setStyleSheet(primary ? R"(
-            QPushButton { background:#5fbf66; color:white; border:none; border-radius:8px; padding:8px 16px; font-weight:600; font-size:12px; }
-            QPushButton:hover { background:#7ed68a; }
-        )" : R"(
-            QPushButton { background:#1f2633; color:white; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:8px 16px; font-size:12px; }
-            QPushButton:hover { background:#2a3444; }
-        )");
+        b->setStyleSheet(primary ? QString(R"(
+            QPushButton { background:%1; color:%2; border:none; border-radius:8px; padding:8px 16px; font-weight:600; font-size:12px; }
+            QPushButton:hover { background:%3; }
+        )").arg(Theme::success(), Theme::textPrimary(), Theme::successHover()) : QString(R"(
+            QPushButton { background:%1; color:%2; border:1px solid %3; border-radius:8px; padding:8px 16px; font-size:12px; }
+            QPushButton:hover { background:%4; }
+        )").arg(Theme::cardHoverBackground(), Theme::textPrimary(), Theme::border(), Theme::border()));
         return b;
     };
     m_toggleTableBtn = makeActionBtn("", "Init");
@@ -467,12 +469,12 @@ void TablesPage::setupTabs(QVBoxLayout* layout)
     {
         QPushButton* tab = new QPushButton(icons[i] + "  " + tabs[i]);
         bool active = (i == 0);
-        tab->setStyleSheet(active ? R"(
-            QPushButton { color:white; background:transparent; border:none; border-bottom:2px solid #5fbf66; padding:10px 18px; font-size:13px; font-weight:600; }
-        )" : R"(
-            QPushButton { color:#5c6370; background:transparent; border:none; border-bottom:2px solid transparent; padding:10px 18px; font-size:13px; }
-            QPushButton:hover { color:#9aa4b2; }
-        )");
+        tab->setStyleSheet(active ? QString(R"(
+            QPushButton { color:%1; background:transparent; border:none; border-bottom:2px solid %2; padding:10px 18px; font-size:13px; font-weight:600; }
+        )").arg(Theme::textPrimary(), Theme::success()) : QString(R"(
+            QPushButton { color:%1; background:transparent; border:none; border-bottom:2px solid transparent; padding:10px 18px; font-size:13px; }
+            QPushButton:hover { color:%2; }
+        )").arg(Theme::textMuted(), Theme::textSecondary()));
         tl->addWidget(tab);
     }
     tl->addStretch();
@@ -521,17 +523,17 @@ void TablesPage::setupBody(QVBoxLayout* layout)
     gcHeader->setStyleSheet("background:transparent;");
     QHBoxLayout* gchl = new QHBoxLayout(gcHeader);
     gchl->setContentsMargins(0,0,0,0);
-    gchl->addWidget(makeLabel("Aperçu de la table", "color:white; font-size:15px; font-weight:600;"));
-    gchl->addWidget(makeLabel("24 pots (6x4)", "color:#5c6370; font-size:11px;"));
+    gchl->addWidget(makeLabel("Aperçu de la table", QString("color:%1; font-size:15px; font-weight:600;").arg(Theme::textPrimary())));
+    gchl->addWidget(makeLabel("24 pots (6x4)", QString("color:%1; font-size:11px;").arg(Theme::textMuted())));
 
     //essaie non pertinant pour mettre a jour le nombre de pots via lz donnée stocké et non ecrite en dur.
     gchl->addStretch();
 
     QPushButton* btnArroser = new QPushButton("✎  Arrosé");
-    btnArroser->setStyleSheet(R"(
-        QPushButton { background:#1f2633; color:#9aa4b2; border:1px solid rgba(255,255,255,0.1); border-radius:7px; padding:6px 12px; font-size:11px; }
-        QPushButton:hover { background:#2a3444; }
-    )");
+    btnArroser->setStyleSheet(QString(R"(
+        QPushButton { background:%1; color:%2; border:1px solid %3; border-radius:7px; padding:6px 12px; font-size:11px; }
+        QPushButton:hover { background:%4; }
+    )").arg(Theme::cardHoverBackground(), Theme::textSecondary(), Theme::border(), Theme::border()));
     gchl->addWidget(btnArroser);
     gcl->addWidget(gcHeader);
 
@@ -561,7 +563,7 @@ void TablesPage::setupBody(QVBoxLayout* layout)
         dot->setFixedSize(8,8);
         dot->setStyleSheet(QString("background:%1; border-radius:4px;").arg(color));
         il->addWidget(dot);
-        il->addWidget(makeLabel(text, "color:#9aa4b2; font-size:11px;"));
+        il->addWidget(makeLabel(text, QString("color:%1; font-size:11px;").arg(Theme::textSecondary())));
         ll->addWidget(item);
     };
 
@@ -646,34 +648,35 @@ void TablesPage::setupBody(QVBoxLayout* layout)
     detailsLayout->addWidget(etatLabel);
 
     // Mise en forme de l'UI
-    m_potDetailPanel->setStyleSheet(R"(
+    m_potDetailPanel->setStyleSheet(QString(R"(
 QWidget#PotDetailCard {
-    background-color:#151922;
-    border:1px solid rgba(255,255,255,0.07);
+    background-color:%1;
+    border:1px solid %2;
     border-radius:14px;
 }
 
 QLabel#detailsTitle {
-    color: white;
+    color: %3;
     font-size: 20px;
     font-weight: bold;
 }
 
 QLabel#sectionLabel {
-    color: #8B949E;
+    color: %4;
     font-size: 13px;
     font-weight: 600;
 }
 
 QLabel#valueLabel {
-    color: white;
+    color: %3;
     font-size: 17px;
     font-weight: 500;
-    background-color: #2B2D31;
+    background-color: %5;
     border-radius: 10px;
     padding: 10px;
 }
-)");
+)").arg(Theme::cardBackground(), Theme::border(), Theme::textPrimary(),
+        Theme::textSecondary(), Theme::inputBackground()));
 
     // reset
     m_etatButtons.clear();
@@ -816,7 +819,7 @@ QLabel#valueLabel {
     infl->setContentsMargins(16,16,16,16);
     infl->setSpacing(14);
 
-    infl->addWidget(makeLabel("Informations de la table", "color:white; font-size:15px; font-weight:600;"));
+    infl->addWidget(makeLabel("Informations de la table", QString("color:%1; font-size:15px; font-weight:600;").arg(Theme::textPrimary())));
 
     // Nom + statut
     QWidget* nomRow = new QWidget;
@@ -830,8 +833,8 @@ QLabel#valueLabel {
     QVBoxLayout* nll = new QVBoxLayout(nomLeft);
     nll->setContentsMargins(0,0,0,0);
     nll->setSpacing(3);
-    nll->addWidget(makeLabel("Nom", "color:#5c6370; font-size:11px;"));
-    m_infoNom = makeLabel("—", "color:white; font-size:13px;");
+    nll->addWidget(makeLabel("Nom", QString("color:%1; font-size:11px;").arg(Theme::textMuted())));
+    m_infoNom = makeLabel("—", QString("color:%1; font-size:13px;").arg(Theme::textPrimary()));
     nll->addWidget(m_infoNom);
     nrl->addWidget(nomLeft, 1);
 
@@ -840,7 +843,7 @@ QLabel#valueLabel {
     QVBoxLayout* srl = new QVBoxLayout(statRight);
     srl->setContentsMargins(0,0,0,0);
     srl->setSpacing(3);
-    srl->addWidget(makeLabel("Statut", "color:#5c6370; font-size:11px;"));
+    srl->addWidget(makeLabel("Statut", QString("color:%1; font-size:11px;").arg(Theme::textMuted())));
     m_infoStatut = new QLabel("—");
     srl->addWidget(m_infoStatut);
     nrl->addWidget(statRight, 1);
@@ -865,12 +868,12 @@ QLabel#valueLabel {
 
     pll->addWidget(
         makeLabel("Nombre de pots",
-                  "color:#5c6370; font-size:11px;")
+                  QString("color:%1; font-size:11px;").arg(Theme::textMuted()))
         );
 
     m_infoPotsCount = makeLabel(
         "—",
-        "color:white; font-size:13px;"
+        QString("color:%1; font-size:13px;").arg(Theme::textPrimary())
         );
 
     pll->addWidget(m_infoPotsCount);
@@ -888,12 +891,12 @@ QLabel#valueLabel {
 
     drl->addWidget(
         makeLabel("Date de création",
-                  "color:#5c6370; font-size:11px;")
+                  QString("color:%1; font-size:11px;").arg(Theme::textMuted()))
         );
 
     m_infoDateCreation = makeLabel(
         "—",
-        "color:white; font-size:13px;"
+        QString("color:%1; font-size:13px;").arg(Theme::textPrimary())
         );
 
     drl->addWidget(m_infoDateCreation);
@@ -911,20 +914,20 @@ QLabel#valueLabel {
     actl->setContentsMargins(16,16,16,16);
     actl->setSpacing(10);
 
-    actl->addWidget(makeLabel("Actions rapides", "color:white; font-size:15px; font-weight:600;"));
+    actl->addWidget(makeLabel("Actions rapides", QString("color:%1; font-size:15px; font-weight:600;").arg(Theme::textPrimary())));
 
     QGridLayout* actGrid = new QGridLayout;
     actGrid->setSpacing(8);
 
     auto makeActBtn = [](const QString& icon, const QString& text, bool danger = false) {
         QPushButton* b = new QPushButton(icon + "  " + text);
-        b->setStyleSheet(danger ? R"(
-            QPushButton { background:rgba(231,76,60,0.1); color:#e74c3c; border:1px solid rgba(231,76,60,0.2); border-radius:8px; padding:10px; font-size:12px; }
+        b->setStyleSheet(danger ? QString(R"(
+            QPushButton { background:rgba(231,76,60,0.1); color:%1; border:1px solid rgba(231,76,60,0.2); border-radius:8px; padding:10px; font-size:12px; }
             QPushButton:hover { background:rgba(231,76,60,0.2); }
-        )" : R"(
-            QPushButton { background:rgba(255,255,255,0.04); color:white; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; font-size:12px; }
-            QPushButton:hover { background:rgba(255,255,255,0.08); }
-        )");
+        )").arg(Theme::danger()) : QString(R"(
+            QPushButton { background:%1; color:%2; border:1px solid %3; border-radius:8px; padding:10px; font-size:12px; }
+            QPushButton:hover { background:%4; }
+        )").arg(Theme::inputBackground(), Theme::textPrimary(), Theme::border(), Theme::cardHoverBackground()));
         return b;
     };
 
