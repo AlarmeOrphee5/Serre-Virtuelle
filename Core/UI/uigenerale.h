@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QObject>
 #include <QWidget>
 #include <QLabel>
 #include <QCheckBox>
@@ -9,10 +8,10 @@
 #include <QPushButton>
 #include "Core/Communs/editablelabel.h"
 
-class UIGenerale : public QObject
-{
-    Q_OBJECT
+#include <functional>
 
+class UIGenerale
+{
 public:
 
     enum class TextStyle
@@ -30,8 +29,6 @@ public:
         Primary,
         Secondary
     };
-
-    static UIGenerale& instance();
 
     static void applyPage(QWidget* widget);
 
@@ -70,9 +67,11 @@ public:
     // Applique la stylesheet globale (scrollbars, tooltips) selon le thème
     static void applyGlobalStyle();
 
-signals:
-    void themeChanged();
+    // Gestion du rechargement de l'UI au changement de thème (sans moc)
+    using ThemeChangeHandler = std::function<void()>;
+    static void setThemeChangeHandler(const ThemeChangeHandler& handler);
+    static void notifyThemeChanged();
 
 private:
-    explicit UIGenerale(QObject* parent = nullptr);
+    static ThemeChangeHandler s_themeChangeHandler;
 };

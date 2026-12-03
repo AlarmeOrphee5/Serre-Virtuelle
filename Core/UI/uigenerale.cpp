@@ -7,15 +7,17 @@
 #include <QColor>
 
 
-UIGenerale& UIGenerale::instance()
+UIGenerale::ThemeChangeHandler UIGenerale::s_themeChangeHandler;
+
+void UIGenerale::setThemeChangeHandler(const ThemeChangeHandler& handler)
 {
-    static UIGenerale inst;
-    return inst;
+    s_themeChangeHandler = handler;
 }
 
-UIGenerale::UIGenerale(QObject* parent)
-    : QObject(parent)
+void UIGenerale::notifyThemeChanged()
 {
+    if (s_themeChangeHandler)
+        s_themeChangeHandler();
 }
 
 

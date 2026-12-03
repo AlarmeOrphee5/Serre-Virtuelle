@@ -107,10 +107,12 @@ void MainWindow::setupUi()
             &MainWindow::exportSerre);
 
     // Changement de thème → reconstruction complète de l'UI.
-    // Connexion en file d'attente : la reconstruction (qui détruit la page
-    // courante) s'exécute une fois que saveSettings() a fini de s'exécuter.
-    connect(&UIGenerale::instance(), &UIGenerale::themeChanged,
-            this, &MainWindow::onThemeChanged, Qt::QueuedConnection);
+    // On passe par une file d'attente (QueuedConnection) : la reconstruction
+    // (qui détruit la page courante) s'exécute une fois que saveSettings()
+    // a fini de s'exécuter, évitant un use-after-free.
+    UIGenerale::setThemeChangeHandler([this]() {
+        QMetaObject::invokeMethod(this, "onThemeChanged", Qt::QueuedConnection);
+    });
 }
 
 void MainWindow::onThemeChanged()

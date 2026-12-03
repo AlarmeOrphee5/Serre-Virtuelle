@@ -375,7 +375,7 @@ void SettingsPage::saveSettings()
     // Appliquer le thème immédiatement et reconstruire l'UI
     Theme::setDark(app.darkTheme());
     UIGenerale::applyGlobalStyle();
-    emit UIGenerale::instance().themeChanged();
+    UIGenerale::notifyThemeChanged();
 }
 
 void SettingsPage::chooseDatabaseLocation()
